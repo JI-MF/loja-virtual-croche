@@ -439,6 +439,7 @@ if (novoStatus === "APROVADO") {
         where: { id: pagamento.pedido_id },
         include: {
             cliente: true,
+            pagamento: true,
             item_pedido: {
                 include: {
                     produto: true,

@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { gerarPdfPedido } from "./pdf-pedido-service.js";
 
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -68,26 +69,37 @@ export async function enviarConfirmacaoPedido(email, pedido) {
         )
         .join("\n");
 
+    const pdfPedido = await gerarPdfPedido(pedido);
+
     const resultado = await transporter.sendMail({
         from: `"Produções da Vick Crochê" <${process.env.EMAIL_USER}>`,
         to: email,
         subject: `Confirmação do pedido #${pedido.id} - Produções da Vick`,
         text: `
-Olá, ${pedido.cliente.nome}!
+        
+        Olá, ${pedido.cliente.nome}!
 
-Seu pagamento foi aprovado e seu pedido foi confirmado.
+        Seu pagamento foi aprovado e seu pedido foi confirmado.
 
-Número do pedido: ${pedido.id}
-Data: ${new Date(pedido.data_pedido).toLocaleString("pt-BR")}
-Itens:
-${itens}
+        Número do pedido: ${pedido.id}
+        Data: ${new Date(pedido.data_pedido).toLocaleString("pt-BR")}
+        Itens:
+        ${itens}
 
-Valor total: R$ ${Number(pedido.valor_total).toFixed(2)}
+        Valor total: R$ ${Number(pedido.valor_total).toFixed(2)}
 
-Agradecemos pela sua compra!
-Produções da Vick Crochê
-        `,
-    });
+        Agradecemos pela sua compra!
+        Produções da Vick Crochê
+                `,
+        attachments: [
+                {
+                    filename: `pedido-${pedido.id}.pdf`,
+                    content: pdfPedido,
+                    contentType: "application/pdf",
+                },
+            ],
+                
+        });
 
     return resultado;
 }
