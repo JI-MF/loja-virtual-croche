@@ -188,8 +188,7 @@ export default function DetalhesPedidoPage() {
             <div className="mt-8 flex flex-wrap gap-4">
                 <Link
                     href={`/pedido/resultado?pedido=${pedido.id}`}
-                    className="rounded-lg bg-black px-5 py-3 text-white"
-                >
+                     className="inline-flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 font-medium !text-white transition-colors hover:bg-green-800">
                     Ver resultado do pagamento
                 </Link>
 

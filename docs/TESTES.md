@@ -77,15 +77,16 @@ Após a implementação e execução dos testes automatizados, foram obtidos os 
 
 | Métrica | Resultado |
 |---|---:|
-| Arquivos de teste aprovados | 20 |
-| Testes aprovados | 239 |
-| Statements | 96,56% |
-| Branches | 93,83% |
+| Arquivos de teste aprovados | 22 |
+| Testes aprovados | 243 |
+| Statements | 95,48% |
+| Branches | 91,90% |
 | Functions | 100% |
-| Lines | 96,55% |
+| Lines | 95,46% |
 
-Todos os arquivos de teste foram executados com sucesso, sem falhas.
+Todos os 22 arquivos de teste foram executados com sucesso, totalizando 243 testes aprovados e nenhuma falha.
 
+Os resultados de cobertura foram obtidos por meio da ferramenta V8 Coverage, utilizando o comando `npm test -- --coverage`.
 ## 8. Considerações finais
 
 A implementação dos testes automatizados contribuiu para aumentar a confiabilidade da aplicação, permitindo verificar o funcionamento das principais funcionalidades e regras de negócio.
