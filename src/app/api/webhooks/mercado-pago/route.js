@@ -8,6 +8,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { consultarOrderMercadoPago } from "@/lib/mercado-pago-service";
 import { enviarConfirmacaoPedido } from "@/lib/email-service";
+import { enviarAlertaDiscordPedido } from "@/lib/discord-webhook-service";
 
 function mapearStatusPagamento(status) {
     switch (status) {
@@ -403,7 +404,6 @@ if (
                 );
             }
 
-            // Aprovar o pedido somente se ainda estiver pendente.
             if (
                 novoStatus === "APROVADO" &&
                 pedidoAtual.status === "PENDENTE"
@@ -433,8 +433,11 @@ if (
     });
 }
 
-// Enviar confirmação somente para pedidos efetivamente confirmados.
-if (novoStatus === "APROVADO") {
+// Processar notificações de pedidos efetivamente confirmados.
+if (
+    novoStatus === "APROVADO" &&
+    resultadoProcessamento?.atualizado === true
+) {
     const pedidoEmail = await prisma.pedido.findUnique({
         where: { id: pagamento.pedido_id },
         include: {
@@ -448,24 +451,39 @@ if (novoStatus === "APROVADO") {
         },
     });
 
-    if (
-        pedidoEmail &&
-        pedidoEmail.status === "CONFIRMADO" &&
-        !pedidoEmail.email_confirmacao_enviado
-    ) {
-        await enviarConfirmacaoPedido(
-            pedidoEmail.cliente.email,
-            pedidoEmail
-        );
+    if (pedidoEmail && pedidoEmail.status === "CONFIRMADO") {
+        // Enviar e-mail somente se ainda não foi enviado.
+        if (!pedidoEmail.email_confirmacao_enviado) {
+            await enviarConfirmacaoPedido(
+                pedidoEmail.cliente.email,
+                pedidoEmail
+            );
 
-        await prisma.pedido.update({
-            where: { id: pedidoEmail.id },
-            data: { email_confirmacao_enviado: true },
-        });
+            await prisma.pedido.update({
+                where: { id: pedidoEmail.id },
+                data: { email_confirmacao_enviado: true },
+            });
 
-        console.info("E-mail de confirmação enviado.", {
-            pedidoId: pedidoEmail.id,
-        });
+            console.info("E-mail de confirmação enviado.", {
+                pedidoId: pedidoEmail.id,
+            });
+        }
+
+        // Enviar alerta ao Discord independentemente do e-mail.
+        try {
+            await enviarAlertaDiscordPedido({
+                pedidoId: pedidoEmail.id,
+                status: pedidoEmail.status,
+            });
+        } catch (error) {
+            console.error("Erro ao enviar alerta ao Discord.", {
+                pedidoId: pedidoEmail.id,
+                erro:
+                    error instanceof Error
+                        ? error.message
+                        : "Erro desconhecido",
+            });
+        }
     }
 }
 
