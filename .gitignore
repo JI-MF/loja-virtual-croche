@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Backups locais do banco de dados
 backup-*.sql
+
+# Credenciais do Google Cloud
+secrets/

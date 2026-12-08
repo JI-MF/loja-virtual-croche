@@ -3,6 +3,8 @@ services:
     image: mysql:8.4
     container_name: croche-mysql
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:3307:3306"
 
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD no .env}
@@ -78,6 +80,8 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME:-croche}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google-service-account.json
+      GOOGLE_DRIVE_FOLDER_ID: ${GOOGLE_DRIVE_FOLDER_ID}
 
     ports:
       - "3000:3000"
@@ -88,6 +92,11 @@ services:
 
     networks:
       - croche_network
+    
+    volumes:
+      - ./secrets/google-service-account.json:/run/secrets/google-service-account.json:ro
+
+    
 
 volumes:
   mysql_data:
@@ -95,3 +104,5 @@ volumes:
 networks:
   croche_network:
     driver: bridge
+
+

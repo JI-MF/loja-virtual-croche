@@ -418,38 +418,38 @@ if (
         });
 
         if (resultadoProcessamento?.atualizado === false) {
-    console.info("Notificação recebida sem nova atualização.", {
-        dataId,
-        tentativaId: tentativa.id,
-        pagamentoId: pagamento.id,
-        motivo: resultadoProcessamento.motivo,
-    });
-} else {
-    console.info("Notificação processada.", {
-        dataId,
-        tentativaId: tentativa.id,
-        pagamentoId: pagamento.id,
-        statusPagamento: novoStatus,
-    });
-}
+            console.info("Notificação recebida sem nova atualização.", {
+            dataId,
+            tentativaId: tentativa.id,
+            pagamentoId: pagamento.id,
+            motivo: resultadoProcessamento.motivo,
+        });
+        } else {
+            console.info("Notificação processada.", {
+                dataId,
+                tentativaId: tentativa.id,
+                pagamentoId: pagamento.id,
+                statusPagamento: novoStatus,
+            });
+        }
 
-// Processar notificações de pedidos efetivamente confirmados.
-if (
-    novoStatus === "APROVADO" &&
-    resultadoProcessamento?.atualizado === true
-) {
-    const pedidoEmail = await prisma.pedido.findUnique({
-        where: { id: pagamento.pedido_id },
-        include: {
-            cliente: true,
-            pagamento: true,
-            item_pedido: {
-                include: {
-                    produto: true,
+    // Processar notificações de pedidos efetivamente confirmados.
+    if (
+        novoStatus === "APROVADO" &&
+        resultadoProcessamento?.atualizado === true
+    ) {
+        const pedidoEmail = await prisma.pedido.findUnique({
+            where: { id: pagamento.pedido_id },
+            include: {
+                cliente: true,
+                pagamento: true,
+                item_pedido: {
+                    include: {
+                        produto: true,
+                    },
                 },
             },
-        },
-    });
+        });
 
     if (pedidoEmail && pedidoEmail.status === "CONFIRMADO") {
         // Enviar e-mail somente se ainda não foi enviado.

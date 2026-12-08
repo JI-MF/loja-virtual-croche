@@ -1,4 +1,3 @@
-
 import { MercadoPagoConfig, Order } from "mercadopago";
 
 function obterServicoOrder() {
